@@ -1,0 +1,6 @@
+{
+    "equads": ["testGroup"],
+    "quadSize": 32,
+    "queryLimit": 750,
+    "dynamicEquadTimeLimit": 30.0
+}
