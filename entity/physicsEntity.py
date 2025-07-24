@@ -1,9 +1,11 @@
 from entity.entity import Entity
 from utils.extraMath import normalize
+from entity.group import EntityGroups
 
+@EntityGroups.register('bullet')
 class PhysicsEntity(Entity):
-    def __init__(self, pos, z, uniforms, type, id=None):
-        super().__init__(pos, z, uniforms, type, id)
+    def __init__(self, type, pos, z, uniforms, id=None):
+        super().__init__(type, pos, z, uniforms, id)
         self.collisionDirs = {'left': False, 'right': False, 'bottom': False, 'top': False}
         self.lPos = self.pos.copy()
         self.collisionMap = self.config['collisionMap']
@@ -56,7 +58,7 @@ class PhysicsEntity(Entity):
             self.rect.top = rect.rect.bottom
 
         self.pos[0] = self.rect.x
-        self.pos[1] = self.rect.y        
+        self.pos[1] = self.rect.y
 
     def processTestCollision(self, movement, rect, entity=None):
         pass
@@ -109,6 +111,6 @@ class PhysicsEntity(Entity):
         self.dropthrough = max(0, self.dropthrough - dt)
 
     def update(self, dt):
-        self.physicsUpdate()
+        self.physicsUpdate(dt)
         self.customUpdate()
         return super().update(dt)

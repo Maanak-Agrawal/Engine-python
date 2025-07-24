@@ -1,10 +1,12 @@
 from core.elements import Element
 from core.scene import RenderEntry
+from entity.group import EntityGroups
 import pygame
 import random
 
+@EntityGroups.registers(['BANANA!', 'testEntity2'])
 class Entity(Element):
-    def __init__(self, pos, z, uniforms, type, id=None):
+    def __init__(self, type, pos, z, uniforms, id=None):
         super().__init__(id)
         self.config = self.e['EntityDatabase'].configs[type] # grab the 
         self.type = type
