@@ -99,17 +99,3 @@ TextInputBuffer - just a buffer to store user input (text), goes through the inp
 I know what tile, tilemap, projectile, and particles are (no need to expand).
 
 K lets go in this order
-
-1) ElementSingleton, Element, Elements
-2) Scene
-3) Game
-4) Input, Mouse, InputSystem
-5) 1. Camera
-   2. MAKE UTILITY FUNCTIONS (everything u could ever need hopefully?)
-   3. Shift Rendering pipeline to use texture atlasses. The idea is, send 1 big image with all of the sprites for the game. Then, have renderEntries store a uv_min and uv_max for said entry. Then the quadbuffer will use these uv's to sample pixels from the atlas instead of always sampling from an entire image (which used to be a single sprite).
-
-6) Tilemap, tile
-7) EntityDatabase, Entity ,EntityGroup - Figure out how to do config and config loading. 
-8) Text, Font, PreppedText. - Get text rendering on screen at this point
-9) UiBox, TextBox, TextInputBuffer - get solid ui base going, also make sure to link up to inputSystem and stuff.
-10) We will see. I think particles, ropes (see how he does that, prob using the gpu), then sparks, and maybe look at water. Im curious how he does that.

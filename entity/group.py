@@ -4,6 +4,7 @@ from utils.io import load
 from collections import defaultdict
 
 class EntityGroups(ElementSingleton):
+    _registry = {}
     def __init__(self, path):
         super().__init__()
         self.config = load(path)
@@ -18,6 +19,27 @@ class EntityGroups(ElementSingleton):
 
         self.locked = False
         self.queue = []
+
+    @classmethod
+    def register(cls, entityType):
+        def inner(subclass):
+            cls._registry[entityType] = subclass
+        return inner
+
+    @classmethod
+    def registers(cls, types):
+        def decorator(subclass):
+            for entityType in types:
+                cls._registry[entityType] = subclass
+            return subclass
+        return decorator
+
+    def create(self, group, *args):
+        if (args[0] not in self._registry):
+            raise ValueError(f'Unknown tile type: {args[0]}')
+        e = self._registry[args[0]](*args)
+        self.add(e, group)
+        return e
 
     def add(self, entity, group):
         if self.locked:

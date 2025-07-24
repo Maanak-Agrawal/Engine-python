@@ -1,1 +1,1 @@
-{"animations": {}, "size": [15, 20], "renderLoc": "topleft", "colorKey": [0, 0, 0], "colorPalleteSwap": {}, "assets": {}, "default": "idle", "source": "images"}
+{"animations": {}, "size": [15, 20], "renderLoc": "topleft", "colorKey": [0, 0, 0], "colorPalleteSwap": {}, "assets": {}, "default": "idle", "source": "images", "collisionMap": {}}

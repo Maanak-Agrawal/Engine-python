@@ -26,8 +26,8 @@ class Game(ElementSingleton):
 
 		uniforms = [(0,), (1, 2), (4, 5), (6, 7), (1, 5), (1, 6), (1, 7), (2, 9)]
 		for i in range(1):
-			# self.e['EntityGroups'].add(Entity((random.randint(-2500, 2500), random.randint(-2500, 2500)), random.randint(0, 6), random.choice(uniforms), 'bullet'), 'testGroup')
-			self.e['EntityGroups'].add(PhysicsEntity((random.randint(-200, 200), random.randint(-150, 150)), random.randint(0, 6), random.choice(uniforms), 'bullet'), 'testGroup')
+			# self.e['EntityGroups'].create('testGroup', 'bullet', (random.randint(-2500, 2500), random.randint(-2500, 2500)), random.randint(0, 6), random.choice(uniforms))
+			self.e['EntityGroups'].create('testGroup', 'bullet', (random.randint(-200, 200), random.randint(-150, 150)), random.randint(0, 6), random.choice(uniforms))
 
 
 	# kills any necessary components (that have SPECIAL kill functions) ex. renderer (clear up vram)

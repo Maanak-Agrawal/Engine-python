@@ -5,7 +5,6 @@ from collections import defaultdict
 from utils.io import load, write, update
 import os
 import pygame
-import numpy as np
 
 class EntityDatabase(ElementSingleton):
     def __init__(self, path):
