@@ -1,0 +1,16 @@
+{
+    "animationLength": 0,
+    "loop": 0,
+    "paused": 0,
+    "pauseFrame": 0,
+    "pauseDur": 0,
+    "source": "assets",
+    "default": "idle",
+    "bounce": 1.0,
+    "colorKey": [
+        0,
+        0,
+        0
+    ],
+    "colorPalleteSwap": {}
+}

@@ -1,8 +1,9 @@
 from core.elements import ElementSingleton
-from tile.tile import Tile
 from utils.animation import NormalAnimation, PausableAnimation
-from utils.io import load, update, write
+from utils.io import load, dump, write
 from utils.errors import AssetError, ConfigError
+from utils.image import loadImage
+from collections import defaultdict
 
 import os
 import pygame
@@ -17,7 +18,8 @@ The config structure is a bit wierd, so im making a template here (on an ideal c
     'maps': ["pathToMap1.json", "pathToMap2.json"]
     'tilesize': 32,
     'tilePath': "pathToFolderContainingTileMetadata" (see loadTileData for more detail
-    'processingTypes': {'physics': [tile_types], 'otherProcessingType': [tile_types], etc.}
+    'processingTypes': {'physics': [tile_types], 'otherProcessingType': [tile_types], etc.},
+    'offgridTypes': [tiles that are offgrid]
 }
 
 Then for tilePath, its like this:
@@ -81,20 +83,34 @@ My route for doing this is pretty straight-forward. each .png file will be repla
 
 class Tilemap(ElementSingleton):
     _registry = {}
-    def __init__(self, config):
+    def __init__(self, path):
         super().__init__()
-        self.config = load(config)
+        from tile.tile import Tile # AVOIDS THE CIRCULAR IMPORT ISSUE
+        self.path = path
+        self.config = load(self.path)
         self.currentMap = self.config['start'] if 'start' in self.config else -1
+        self.offgridTypes = self.config['offgridTypes']
 
         self.tilesize = self.config['tilesize']
-        self.tileProcessingTypes = self.config['processingTypes']
-        self.tileConfigs = {}
+        self.tileProcessingTypes = {key: set(data) for key, data in self.config['processingTypes'].items()}
+        self.tileConfigs = defaultdict(dict)
+        '''
+        {
+            'type': {
+                'config'                
+                'varient1': {'assets': assets, 'animations':animations},
+                etc.
+            }
+        }
+        '''
         self.loadTileData() # loads the data into tileConfigs
+
 
         #                 x min max y min max
         self.worldMinMax = [[0, 0], [0, 0]]
         # the tilemap (like tilemap tilemap)
         self.tiles = {}
+        self.offgrid = {}
 
     @classmethod
     def register(cls, tileType):
@@ -127,6 +143,11 @@ class Tilemap(ElementSingleton):
             y[0] = pos[1]
 
         t = self._registry[tileType](tileType, varient, self, pos)
+        if (tileType in self.offgridTypes):
+            self.offgrid[pos] = t
+        else:
+            self.tiles[pos] = t
+
         return t
 
     def save(self, path):
@@ -159,7 +180,6 @@ class Tilemap(ElementSingleton):
             pos = tuple(tileData[2])
 
             t = self.create(tType, varient, pos)
-            self.tiles[pos] = t
 
         # these are stored in actual coordinates (not tiled coords)
         for tileData in config['offgrid']:
@@ -168,9 +188,15 @@ class Tilemap(ElementSingleton):
             pos = tuple(tileData[2])
 
             t = self.create(tType, varient, pos)
-            self.offgrid[pos] = t
 
     def loadTileData(self):
+        def cleanImage(config, path):
+            surf = loadImage(config['colorKey'], path)
+            # colorPallete swap eventually
+            for original, new in config['colorPalleteSwap']:
+                pass
+            return surf
+
         def clean(config):
             for attrib in ANIMATION_ATTRIBUTES:
                 if not attrib in config:
@@ -178,20 +204,26 @@ class Tilemap(ElementSingleton):
 
             for attrib in REQ_ATTRIB:
                 if not attrib in config:
-                    config[attrib] = ANIMATION_ATTRIBUTES[attrib]
+                    config[attrib] = REQ_ATTRIB[attrib]
+
+            config['colorKey'] = tuple(config['colorKey'])
+            for original, new in config['colorPalleteSwap'].copy().items():
+                o = tuple(original)
+                n = tuple(new)
+                config['colorPalleteSwap'][o] = n
 
         tilePath = self.config['tilePath']
         ANIMATION_ATTRIBUTES = {'animationLength': 0, 'loop': 0, 'paused': 0, 'pauseFrame': 0, 'pauseDur': 0, }
-        REQ_ATTRIB = {'source': 'assets', 'default': 'idle', 'bounce': 1.0}
-        for tileType in os.listDir(tilePath):
+        REQ_ATTRIB = {'source': 'assets', 'default': 'idle', 'bounce': 1.0, 'colorKey': [0, 0, 0], 'colorPalleteSwap': {}}
+        for tileType in os.listdir(tilePath):
             config = {}
             varients = []
 
-            for f in os.listDir(tilePath + '/' + tileType):
+            for f in os.listdir(tilePath + '/' + tileType):
                 if ('.' not in f):
                     varients.append(f)
                 elif (f == 'config.json'):
-                    config = load(self.path + '/' + tilePath + '/' + f)
+                    config = load(tilePath + '/' + tileType + '/' + f)
                 else:
                     raise AssetError(f'Found loose folder OR file in {tilePath + '/' + tileType} ')
                     # load all images here, and throw into an animation.
@@ -200,8 +232,16 @@ class Tilemap(ElementSingleton):
                 write(tilePath + '/' + tileType + '/config.json', config)
             clean(config)
 
+            # write back the config (cleaned)
+            dump(tilePath + '/' + tileType + '/config.json', config)
+
+
+            # fill in config
+            self.tileConfigs[tileType]['config'] = config
+
             # now go through all the varients.
             for varient in varients:
+                print('\t' +varient)
                 assets = {}
                 images = []
                 animationObjs = {}
@@ -226,18 +266,14 @@ class Tilemap(ElementSingleton):
                         animationObjs[anim] = NormalAnimation(images, config['animationLength'], config['loop'] == 1)
                     else:
                         animationObjs[anim] = PausableAnimation(images, config['animationLength'], config['loop'] == 1, config['pausedFrame'], config['pauseDur'])
-
+    
                 # process images:
                 if (len(images)):
-                    assets = {image.split('.')[0]: self.loadImage(tilePath + '/' + tileType + '/' + varient + '/' + image) for image in images}
+                    assets = {image.split('.')[0]: cleanImage(config, tilePath + '/' + tileType + '/' + varient + '/' + image) for image in images}
             
-            # write back the config.
-            update(tilePath + '/' + tileType + '/config.json', config)
 
-            # add to config
-            config['asset'] = assets
-            config['animations'] = animationObjs
-            self.config[tileType][varient] = config
+                # add to config
+                self.tileConfigs[tileType][varient] = {'assets': assets, 'animations': animationObjs}
 
     def nextMap(self):
         if (self.currentMap == -1):
@@ -265,20 +301,35 @@ class Tilemap(ElementSingleton):
         return tiles
  
     def render(self):
-        scroll = self.e['Camera'].scroll
-        aw, ah = self.e['Window'].activeDistance
-        sw, sh = self.e['Scene'].getSize()
+        scene = self.e['Scene']
+        cam = self.e['Camera']
+        window = self.e['Window']
 
-        minRen = [scroll[0] // self.tilesize, scroll[1] // self.tilesize]
-        maxRen = [(scroll[0] + sw) // self.tilesize + 1, (scroll[1] + sh) // self.tilesize + 1]
+        scroll = cam.scroll
+        aw, ah = window.activeDistance
+        sw, sh = scene.getDispSize()
+        dt = window.dt
 
-        for x in range(int((scroll[0] - aw) // self.quadSize), int((scroll[0] + aw) // self.quadSize + 1)):
-            for y in range(int((scroll[1] - ah) // self.quadSize), int((scroll[1] + ah) // self.quadSize + 1)):
+        minRen = [int(scroll[0] // self.tilesize), int(scroll[1] // self.tilesize)]
+        maxRen = [int((scroll[0] + sw) // self.tilesize + 1), int((scroll[1] + sh) // self.tilesize + 1)]
+
+        for x in range(int((scroll[0] - aw) // self.tilesize), int((scroll[0] + aw) // self.tilesize + 1)):
+            for y in range(int((scroll[1] - ah) // self.tilesize), int((scroll[1] + ah) // self.tilesize + 1)):
                 loc = (x, y)
                 try:
                     t = self.tiles[loc]
-                    t.update()
+                    t.update(dt)
                     if (loc[0] >= minRen[0] and loc[1] >= minRen[1] and loc[0] <= maxRen[0] and loc[1] <= maxRen[1]):
-                        t.render()
-                except KeyError: # suprisingly big optimization lol (depends on quad size)
+                        t.render(scene, cam)
+                except KeyError: # suprisingly big optimization lol (depends on tile size)
+                    continue
+                
+        for x in range(minRen[0], maxRen[0]):
+            for y in range(minRen[1], maxRen[1]):
+                loc = (x, y)
+                try:
+                    t = self.offgrid[loc]
+                    t.update(dt)
+                    t.render(scene, cam)
+                except KeyError:
                     continue

@@ -12,6 +12,7 @@ class PhysicsEntity(Entity):
         self.acceleration = [0, 0]
         self.velocity = [0, 0]
         self.velocityCap = [99999, 99999]
+        self.velocityNormalization = [0, 0]
         self.lAttemptedMovement = [0, 0]
         self.frameMovement = [0, 0]
         self.dropthrough = 0
@@ -98,8 +99,8 @@ class PhysicsEntity(Entity):
         self.frameMovement[1] += self.velocity[1] * dt
         self.physicsProcess((0, self.frameMovement[1]))
 
-        self.velocity[0] = normalize(self.velocity[0], self.rawMovement)
-        self.velocity[1] = normalize(self.velocity[0], self.rawMovement)
+        self.velocity[0] = normalize(self.velocity[0], self.velocityNormalization[0] * dt)
+        self.velocity[1] = normalize(self.velocity[1], self.velocityNormalization[1] * dt)
 
         self.velocity[0] += max(-self.velocityCap[0], min(self.velocity[0] + self.acceleration[0], self.velocityCap[0]))
         self.velocity[1] += max(-self.velocityCap[1], min(self.velocity[1] + self.acceleration[1], self.velocityCap[1]))

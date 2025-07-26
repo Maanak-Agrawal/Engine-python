@@ -1,8 +1,9 @@
 from core.elements import ElementSingleton
 from utils.animation import NormalAnimation, PausableAnimation
 from utils.errors import AssetError
+from utils.io import load, dump
+from utils.image import loadImage
 from collections import defaultdict
-from utils.io import load, write, update
 import os
 import pygame
 
@@ -41,15 +42,15 @@ class EntityDatabase(ElementSingleton):
                         remaingingRequirements.pop(attr)
                 
                 for attr, val in remaingingRequirements.items():
-                    update(self.path + '/' + entity + '/config.json', {attr: val})
                     config[attr] = val
-                
+
                 config['colorKey'] = tuple(config['colorKey'])
-                config['size'] = tuple(config['size'])
+                config['size'] = tuple(config['size'])    
             else:
                 config.pop('_burnerAttr')
                 print(f'Warning. {entity} has no config. A default config was generated and inserted into their folder. Please replace it soon!')
-                write(self.path + '/' + entity + '/config.json', config) # put a default config in.
+
+            dump(self.path + '/' + entity + '/config.json', config) # re-insert a config (formatted here)
 
             if animations:
                 # load all the frames and store them into a dictionary.
@@ -92,18 +93,7 @@ class EntityDatabase(ElementSingleton):
 
     # FIGURE OUT HOW TO MANUALLY DO COLORKEY (convert pixls to be clear.)
     def cleanImage(self, config, path):
-        surf = pygame.image.load(path)
-        surf.convert_alpha()
-        colorKey = config['colorKey']
-        surf.set_colorkey(colorKey)
-        # this is still pretty broken lol
-        for x in range(surf.get_width()):
-            for y in range(surf.get_height()):
-                color = surf.get_at((x, y))
-                if color == colorKey:
-                    # Set alpha to 0
-                    surf.set_at((x, y), (0, 0, 0, 0))
-
+        surf = loadImage(config['colorKey'], path)
         for originalColor, newColor in config['colorPalleteSwap'].items():
             pass
 

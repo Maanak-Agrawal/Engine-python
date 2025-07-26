@@ -8,12 +8,11 @@ from core.inputs import InputSystem
 from core.camera import Camera
 from entity.database import EntityDatabase
 from entity.group import EntityGroups
-from entity.physicsEntity import PhysicsEntity
-
+from tile.tilemap import Tilemap
 
 # IN THE FINAL PRODUCT, THIS WILL BE EMPTY! THE INHERITED CLASS WILL CONTROL EVERYTHING (so we dont want any logic being directly stored here).
 class Game(ElementSingleton):
-	def __init__(self, camPath, scenePath, windowPath, inputPath, entityPath, groupPath):
+	def __init__(self, camPath, scenePath, windowPath, inputPath, entityPath, groupPath, tilemapPath):
 		super().__init__()
 		Window(windowPath)
 		InputSystem(inputPath)
@@ -21,6 +20,15 @@ class Game(ElementSingleton):
 		Camera(camPath)
 		EntityDatabase(entityPath)
 		EntityGroups(groupPath)
+		Tilemap(tilemapPath)
+
+		# making a couple test-tiles!!!!!!
+		self.e['Tilemap'].create('test', 'onlyOne', (0, 0))
+		self.e['Tilemap'].create('test', 'onlyOne', (0, 1))
+		self.e['Tilemap'].create('test', 'onlyOne', (0, -1))
+		self.e['Tilemap'].create('test', 'onlyOne', (1, 0))
+		self.e['Tilemap'].create('test', 'onlyOne',  (-1, 0))
+
 
 		self.e['Camera'].setTarget((0, 0), False)
 
@@ -28,7 +36,6 @@ class Game(ElementSingleton):
 		for i in range(1):
 			# self.e['EntityGroups'].create('testGroup', 'bullet', (random.randint(-2500, 2500), random.randint(-2500, 2500)), random.randint(0, 6), random.choice(uniforms))
 			self.e['EntityGroups'].create('testGroup', 'bullet', (random.randint(-200, 200), random.randint(-150, 150)), random.randint(0, 6), random.choice(uniforms))
-
 
 	# kills any necessary components (that have SPECIAL kill functions) ex. renderer (clear up vram)
 	def kill(self):
@@ -55,6 +62,8 @@ class Game(ElementSingleton):
 		self.e['EntityGroups'].update()
 
 	def render(self,):
+		self.e['Tilemap'].render() # also updates tiles, wierd naming, but its fine?
+
 		self.e['EntityGroups'].render()
 		# ...
 		self.e['Scene'].render()
