@@ -1,34 +1,26 @@
 from core.scene import RenderEntry
 from core.elements import Element
 from tile.tilemap import Tilemap
-from enum import auto, IntFlag
 import pygame
-
-class Tile(IntFlag):
-    NONE = 0
-    SOLID = auto()
-    LIQUID = auto()
-    PHYSICS = auto()
-    TRAP = auto()
-
 
 @Tilemap.registers(['stone', 'grass', 'test'])
 class Tile(Element):
     def __init__(self, type, varient, tilemap, pos):
         super().__init__()
-        config = tilemap.tileConfigs[type][varient]
+        varientConfig = tilemap.tileConfigs[type][varient]
+        config = tilemap.tileConfigs[type]['config']
         self.pos = pos
         self.worldPos = (pos[0] * tilemap.tilesize, pos[1] * tilemap.tilesize)
         self.type = type
         self.varient = varient
         self.bounceFactor = config['bounce']
 
-        self.animations = {key: anim.copy() for key, anim in config['animations'].items()}
-        self.assets = config['assets']
+        self.animations = {key: anim.copy() for key, anim in varientConfig['animations'].items()}
+        self.assets = varientConfig['assets']
         self.action = config['default']
         self.source = config['source']
         if self.source == 'assets':
-            self.entry = RenderEntry(self.assets[self.action].img(), (self.pos[0] * tilemap.tilesize, self.pos[1] * tilemap.tilesize), (0,), -1)
+            self.entry = RenderEntry(self.assets[self.action], (self.pos[0] * tilemap.tilesize, self.pos[1] * tilemap.tilesize), (0,), -1)
         else:
             self.entry = RenderEntry(self.animations[self.action].img(), (self.pos[0] * tilemap.tilesize, self.pos[1] * tilemap.tilesize), (0,), -1)
 
@@ -54,4 +46,4 @@ class Tile(Element):
 
     def render(self, scene, cam):
         self.entry.pos = cam.offset(self.worldPos)
-        scene.addBatch(self.entry)
+        scene.addRender(self.entry)

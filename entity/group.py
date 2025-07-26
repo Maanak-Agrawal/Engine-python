@@ -7,6 +7,9 @@ class EntityGroups(ElementSingleton):
     _registry = {}
     def __init__(self, path):
         super().__init__()
+        from entity.physicsEntity import PhysicsEntity # here to avoid round-imports
+        from entity.entity import Entity
+
         self.config = load(path)
 
         self.groups = defaultdict(list) # will be: group: []
@@ -36,7 +39,7 @@ class EntityGroups(ElementSingleton):
 
     def create(self, group, *args):
         if (args[0] not in self._registry):
-            raise ValueError(f'Unknown tile type: {args[0]}')
+            raise ValueError(f'Unknown entity type: {args[0]}')
         e = self._registry[args[0]](*args)
         self.add(e, group)
         return e

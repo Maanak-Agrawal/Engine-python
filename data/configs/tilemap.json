@@ -1,0 +1,11 @@
+{
+    "start": 0,
+    "maps": [],
+    "tilesize": 16,
+    "tilePath": "data/configs/tiles",
+    "processingTypes":
+    {
+        "physics": ["test"]   
+    },
+    "offgridTypes": []
+}

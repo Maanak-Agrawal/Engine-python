@@ -13,6 +13,11 @@ def write(path, data):
 	with open (path, 'w') as f:
 		json.dump(data, f)
 
+
+def dump(path, data):
+	with open(path, 'w') as f:
+		json.dump(data, f, indent=4)
+
 def update(path, updateData):
 	data = load(path)
 	data.update(updateData)

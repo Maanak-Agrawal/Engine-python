@@ -38,7 +38,7 @@ Since im doing that, i may consider some changed to scene. Specifically all the 
 CURRENTLY WORKING ON:
 
 Scene - almost done, just have to fix a bug to get it working
-Tilemap, tile - ~30% done.
+Tilemap, tile - ~85% done.
 
 
 AFTER THAT
