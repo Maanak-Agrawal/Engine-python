@@ -9,19 +9,22 @@
 
 namespace py = pybind11;
 
-struct CoordHash {
+struct CoordHash 
+{
     std::size_t operator()(const std::pair<int, int>& c) const 
     {
         return std::hash<int>()(c.first) ^ (std::hash<int>()(c.second) << 1);
     }
 };
 
-int heuristic(const std::pair<int, int>& a, const std::pair<int, int>& b) {
+int heuristic(const std::pair<int, int>& a, const std::pair<int, int>& b) 
+{
     // Manhattan distance
     return std::abs(a.first - b.first) + std::abs(a.second - b.second);
 }
 
-std::vector<std::pair<int, int>> reconstructPath(const std::unordered_map<std::pair<int, int>, std::pair<int, int>, CoordHash>& cameFrom, std::pair<int, int> current) {
+std::vector<std::pair<int, int>> reconstructPath(const std::unordered_map<std::pair<int, int>, std::pair<int, int>, CoordHash>& cameFrom, std::pair<int, int> current) 
+{
     std::vector<std::pair<int, int>> totalPath = { current };
     while (cameFrom.find(current) != cameFrom.end())
     {
@@ -32,7 +35,8 @@ std::vector<std::pair<int, int>> reconstructPath(const std::unordered_map<std::p
     return totalPath;
 }
 
-std::vector<std::pair<int, int>> aStar(const std::unordered_set<std::pair<int, int>, CoordHash>& walkable, std::pair<int, int> start, std::pair<int, int> goal) {
+std::vector<std::pair<int, int>> aStar(const std::unordered_set<std::pair<int, int>, CoordHash>& walkable, std::pair<int, int> start, std::pair<int, int> goal) 
+{
     if (walkable.find(start) == walkable.end() || walkable.find(goal) == walkable.end()) 
     {
         return {}; // can't start or end on an unwalkable tile
@@ -64,7 +68,8 @@ std::vector<std::pair<int, int>> aStar(const std::unordered_set<std::pair<int, i
         inOpenSet.erase(current);
 
         // Skip if already processed (handles duplicate entries in priority queue)
-        if (closedSet.find(current) != closedSet.end()) {
+        if (closedSet.find(current) != closedSet.end()) 
+        {
             continue;
         }
 
@@ -99,7 +104,8 @@ std::vector<std::pair<int, int>> aStar(const std::unordered_set<std::pair<int, i
                 int fScore = tentative_gScore + heuristic(neighbor, goal);
                 
                 // Only add to openSet if not already there
-                if (inOpenSet.find(neighbor) == inOpenSet.end()) {
+                if (inOpenSet.find(neighbor) == inOpenSet.end()) 
+                {
                     openSet.emplace(fScore, neighbor);
                     inOpenSet.insert(neighbor);
                 }
@@ -110,7 +116,8 @@ std::vector<std::pair<int, int>> aStar(const std::unordered_set<std::pair<int, i
     return {}; // no path found
 }
 
-PYBIND11_MODULE(pathfinding, m) {
+PYBIND11_MODULE(pathfinding, m) 
+{
     m.doc() = "A* pathfinding algorithm implementation";
     
     m.def("aStar", &aStar, "Run A* pathfinding algorithm to find shortest path",

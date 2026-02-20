@@ -2,6 +2,25 @@ from core.elements import ElementSingleton
 from entity.equad import Equad
 from utils.io import load
 from collections import defaultdict
+import time
+
+'''
+SO entity groups are VERY convenient. 100% of the time, you will want to use them.
+They are used to group entities together, and provide a way to query them efficiently.
+They are also used to manage the rendering of entities, and provide a way to render them efficiently.
+They are used to manage the logic of entities, and provide a way to update them efficiently.
+
+But, the thing is. They assume everything registered in them is an entity.
+If something is not an entity, it can still be registered, but, you have to follow rules:
+    1. The object must have a 'type' attribute, which is a string. It must be the 1st argument into their constructor.
+    2. The object must have an update function that takes a dt argument (1st)
+    3. The object must have a render function that takes a scene, camera, database, sw, sh arguments in that order.
+    4. The group the object will be contained in must be registered in the 'blockedEquads' list in the config file
+
+Failure to follow these rules will result in an error.
+This is because the entity groups are designed to work with entities, and not other objects.
+'''
+
 
 class EntityGroups(ElementSingleton):
     _registry = {}
@@ -9,11 +28,15 @@ class EntityGroups(ElementSingleton):
         super().__init__()
         from entity.physicsEntity import PhysicsEntity # here to avoid round-imports
         from entity.entity import Entity
+        from vfx.particles import Particle
+        from vfx.sparks import Spark
+        from vfx.rope import Rope
 
         self.config = load(path)
 
         self.groups = defaultdict(list) # will be: group: []
         self.activatedEquads = set(self.config['equads'])
+        self.blockedEquads = set(self.config['blockedEquads']) # groups that will not have equads EVER
         self.equads = {key: Equad(key, self.config['quadSize']) for key in self.activatedEquads} # group: Equad object
 
         self.queries = defaultdict(int)
@@ -54,6 +77,9 @@ class EntityGroups(ElementSingleton):
                 self.equads[group].register(entity)
 
     def enableEntityQuad(self, group):
+        # no premature optimization lol
+        if (group in self.blockedEquads):
+            return
         self.activatedEquads.add(group)
         quad = Equad(group, self.config['quadSize'], True)
         for entity in self.groups[group]:
@@ -65,7 +91,7 @@ class EntityGroups(ElementSingleton):
         del self.equads[group]
 
     def deleteEntity(self, entity, group):
-        entity._delete()
+        entity.delete()
         self.groups[group].remove(entity)
 
     def get(self, entity, group):
@@ -101,10 +127,13 @@ class EntityGroups(ElementSingleton):
                     self.enableEntityQuad(group)
 
         else:
+            # t = time.perf_counter()
             self.queries[groupToUpdate] += len(self.groups[groupToUpdate])
             for entity in reversed(self.groups[groupToUpdate]):
                 if (entity.update(dt)):
                     self.deleteEntity(entity, groupToUpdate)
+
+            # print(f'Updated {len(self.groups[groupToUpdate])} entities in {time.perf_counter() - t:.4f} seconds')
             return
 
     def render(self):

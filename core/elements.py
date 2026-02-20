@@ -44,7 +44,7 @@ class Elements:
 		if (elem._single):
 			del self.elems['singleton'][elem._name]
 		else:
-			self.elems['duplicates'].remove(elem)
+			self.elems['duplicates'][elem._name].remove(elem)
 
 
 	def __getitem__(self, key):
