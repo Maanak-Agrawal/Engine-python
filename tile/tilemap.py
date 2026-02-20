@@ -19,7 +19,8 @@ The config structure is a bit wierd, so im making a template here (on an ideal c
     'tilesize': 32,
     'tilePath': "pathToFolderContainingTileMetadata" (see loadTileData for more detail
     'processingTypes': {'physics': [tile_types], 'otherProcessingType': [tile_types], etc.},
-    'offgridTypes': [tiles that are offgrid]
+    'offgridTypes': [tiles that are offgrid],
+    'traversableTiles': [tiles that are traversable],
 }
 
 Then for tilePath, its like this:
@@ -105,6 +106,8 @@ class Tilemap(ElementSingleton):
         '''
         self.loadTileData() # loads the data into tileConfigs
 
+        self.trabersableTiles = set(self.config['traversableTiles']) if 'traversableTiles' in self.config else set()  # used for pathfinding, stores all traversable tile types
+        self.traversableLocs = set()  # used for pathfinding, stores all traversable tiles
 
         #                 x min max y min max
         self.worldMinMax = [[0, 0], [0, 0]]
@@ -147,6 +150,9 @@ class Tilemap(ElementSingleton):
             self.offgrid[pos] = t
         else:
             self.tiles[pos] = t
+
+        if (tileType in self.trabersableTiles):
+            self.traversableLocs.add(pos)
 
         return t
 
@@ -240,8 +246,10 @@ class Tilemap(ElementSingleton):
             self.tileConfigs[tileType]['config'] = config
 
             # now go through all the varients.
+            print('Tile type: ' + tileType)
+            print('\tVarients:')
             for varient in varients:
-                print('\t' +varient)
+                print('\t\t' +varient)
                 assets = {}
                 images = []
                 animationObjs = {}
@@ -333,3 +341,4 @@ class Tilemap(ElementSingleton):
                     t.render(scene, cam)
                 except KeyError:
                     continue
+

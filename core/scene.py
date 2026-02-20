@@ -71,8 +71,20 @@ class Scene(ElementSingleton):
 		return (self.display.width, self.display.height)
 
 	def kill(self,):
+		i = 0
 		for key in self.cachedTex:
 			self.cachedTex[key].release()
+			i += 1
+		for key in self.cachedQuadBuffer:
+			self.cachedQuadBuffer[key].release()
+			i += 1
+		for key in self.cachedvao:
+			self.cachedvao[key].release()
+			i += 1
+		for key in self.cachedvbo:
+			self.cachedvbo[key].release()
+			i += 1
+
 		self.displayTexture.release()
 
 	def load(self, path):
@@ -111,19 +123,23 @@ class Scene(ElementSingleton):
 	def render(self):
 		self.display.use()
 		self.display.clear(self.bgColor[0], self.bgColor[1], self.bgColor[2], self.bgColor[3])
-		for z in sorted(self.batches.keys(), reverse=True):
+		for z in sorted(self.batches.keys(), reverse=False):
 			for (image, uniforms), positions in self.batches[z].items():
 				# INTERPRET UNIFORMS HERE
 				# pretend like this binds uniforms!
 				# 1 = red , and then i say 'if 1 in uniform', 
 				# then turn red on!)
 
-				if (image not in self.cachedTex): # it also wont be in the quadbuffer, so make that as well.
+				# it also wont be in the quadbuffer, so make that as well.
+				if (100 not in uniforms and image not in self.cachedTex):
 					self.cachedQuadBuffer[image] = self.quadbuffer(image)
-					self.cachedTex[image] = self.surfToTexture(image)
-
-				tex = self.cachedTex[image]
-				tex.use(0)
+					self.cachedTex[image] = self.surfToTexture(image)				
+					tex = self.cachedTex[image]
+					tex.use(0)
+				else:
+					self.cachedQuadBuffer[image] = self.quadbuffer(image)
+					tex = self.surfToTexture(image)
+					tex.use(0)
 
 				npPositions = np.array(positions, dtype='f4')
 				nBytes = npPositions.nbytes
@@ -145,6 +161,12 @@ class Scene(ElementSingleton):
 
 				self.cachedvao[(image, uniforms)].render(mode=moderngl.TRIANGLE_STRIP, instances=len(positions))
 				positions.clear()
+
+				if (100 in uniforms):
+					self.cachedQuadBuffer[image].release()
+					self.cachedvao[(image, uniforms)].release()
+					self.cachedvbo[(image, uniforms)].release()
+					tex.release()
 
 		self.batches.clear()
 		self.ctx.screen.use()

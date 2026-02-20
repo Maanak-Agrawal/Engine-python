@@ -1,5 +1,6 @@
 {
     "equads": ["testGroup"],
+    "blockedEquads": ["particles", "sparks", "ropes"],
     "quadSize": 32,
     "queryLimit": 750,
     "dynamicEquadTimeLimit": 30.0

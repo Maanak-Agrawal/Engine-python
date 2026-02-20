@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build\CMakeFiles\8463889c35802ddb756a579da126d21e\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{74B7BA4B-0A40-3ADE-A285-B010529CEECF}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

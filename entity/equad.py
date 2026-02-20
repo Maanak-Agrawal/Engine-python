@@ -21,7 +21,7 @@ class Equad(Element):
     def addToQuad(self, entity, key=None):
         if (key == None):
             key = self.convert(entity.center())
-        
+
         if key not in self.quads:
             self.quads[key] = [entity]
         else:
@@ -62,7 +62,7 @@ class Equad(Element):
                     for entity in reversed(quad):
                         if (entity.update(dt)):
                             self.removeEntityFromQuad(entity, currentQuadKey)
-                            groups.deleteEntity(entity)
+                            groups.deleteEntity(entity, self.group)
                         else:
                             newQuadKey = self.convert(entity.center())
                             if currentQuadKey == newQuadKey:

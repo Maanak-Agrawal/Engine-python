@@ -1,7 +1,7 @@
 import math
 
 def lerp(a, b, t):
-		return a + (b - a) * t
+	return a + (b - a) * t
 
 # clamps rect1 to rect2
 def clamp(rect1, rect2):
@@ -30,3 +30,11 @@ def normalize(v, amt, target=0):
     else:
         v = target
     return v
+
+def advance(pos, angle, distance):
+	pos[0] += math.cos(angle) * distance
+	pos[1] += math.sin(angle) * distance
+	return pos
+
+def distance(p1, p2):
+	return math.sqrt((p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2)
