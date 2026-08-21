@@ -74,7 +74,7 @@ build pathfinding.cp312-win_amd64.pyd: CXX_MODULE_LIBRARY_LINKER__pathfinding_Re
   LINK_FLAGS = /machine:x64 /INCREMENTAL:NO -LTCG
   LINK_LIBRARIES = C:\Users\maana\vcpkg\installed\x64-windows-static\lib\python312.lib  C:\Users\maana\vcpkg\installed\x64-windows-static\lib\python312.lib  C:\Users\maana\vcpkg\installed\x64-windows-static\lib\zlib.lib  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib
   OBJECT_DIR = CMakeFiles\pathfinding.dir
-  POST_BUILD = C:\Windows\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noprofile -executionpolicy Bypass -file C:/Users/maana/vcpkg/scripts/buildsystems/msbuild/applocal.ps1 -targetBinary C:/Users/maana/Documents/coding_projects/Python_Projects/engine/build/pathfinding.cp312-win_amd64.pyd -installedDir C:/Users/maana/vcpkg/installed/x64-windows-static/bin -OutVariable out"
+  POST_BUILD = C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -noprofile -executionpolicy Bypass -file C:/Users/maana/vcpkg/scripts/buildsystems/msbuild/applocal.ps1 -targetBinary C:/Users/maana/Documents/coding_projects/Python_Projects/engine/build/pathfinding.cp312-win_amd64.pyd -installedDir C:/Users/maana/vcpkg/installed/x64-windows-static/bin -OutVariable out"
   PRE_LINK = cd .
   TARGET_COMPILE_PDB = CMakeFiles\pathfinding.dir\
   TARGET_FILE = pathfinding.cp312-win_amd64.pyd
@@ -87,7 +87,7 @@ build pathfinding.cp312-win_amd64.pyd: CXX_MODULE_LIBRARY_LINKER__pathfinding_Re
 # Utility command for edit_cache
 
 build CMakeFiles\edit_cache.util: CUSTOM_COMMAND
-  COMMAND = C:\Windows\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && "C:\Program Files\CMake\bin\cmake-gui.exe" -SC:\Users\maana\Documents\coding_projects\Python_Projects\engine -BC:\Users\maana\Documents\coding_projects\Python_Projects\engine\build"
+  COMMAND = C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && "C:\Program Files\CMake\bin\cmake-gui.exe" -SC:\Users\maana\Documents\coding_projects\Python_Projects\engine -BC:\Users\maana\Documents\coding_projects\Python_Projects\engine\build"
   DESC = Running CMake cache editor...
   pool = console
   restat = 1
@@ -99,7 +99,7 @@ build edit_cache: phony CMakeFiles\edit_cache.util
 # Utility command for rebuild_cache
 
 build CMakeFiles\rebuild_cache.util: CUSTOM_COMMAND
-  COMMAND = C:\Windows\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && "C:\Program Files\CMake\bin\cmake.exe" --regenerate-during-build -SC:\Users\maana\Documents\coding_projects\Python_Projects\engine -BC:\Users\maana\Documents\coding_projects\Python_Projects\engine\build"
+  COMMAND = C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\maana\Documents\coding_projects\Python_Projects\engine\build && "C:\Program Files\CMake\bin\cmake.exe" --regenerate-during-build -SC:\Users\maana\Documents\coding_projects\Python_Projects\engine -BC:\Users\maana\Documents\coding_projects\Python_Projects\engine\build"
   DESC = Running CMake to regenerate build system...
   pool = console
   restat = 1
