@@ -1,8 +1,0 @@
-{
-    "files.associations": {
-        "xhash": "cpp",
-        "xstring": "cpp",
-        "xtree": "cpp",
-        "utility": "cpp"
-    }
-}

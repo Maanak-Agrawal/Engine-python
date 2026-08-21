@@ -1,3 +1,0 @@
-C:/Users/maana/Documents/coding_projects/Python_Projects/engine/build/CMakeFiles/pathfinding.dir
-C:/Users/maana/Documents/coding_projects/Python_Projects/engine/build/CMakeFiles/edit_cache.dir
-C:/Users/maana/Documents/coding_projects/Python_Projects/engine/build/CMakeFiles/rebuild_cache.dir
